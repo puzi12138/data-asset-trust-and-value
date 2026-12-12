@@ -1,34 +1,36 @@
 # Data Asset Trust and Value
 
-数据资产可信度与任务条件价值评估工程。
+**English** · [简体中文](README.zh-CN.md)
 
-项目分别回答两个问题：数据是否具有可靠、完整、可追溯的证据，以及它在指定任务、模型和预算下能够带来什么收益。可信度、任务适配和实际效用分别输出，不合成一个无法解释的总分。
+This project evaluates the trustworthiness of data assets and their value for a specific task.
 
-## 工程结构
+It asks two questions. How reliable, complete, and traceable is the evidence behind the data? What benefit can the data deliver for a given task, model, and budget? The tools report trustworthiness, task fit, and measured utility separately so that a single score does not obscure the distinctions.
 
-| 目录 | 功能 |
+## Project structure
+
+| Directory | Purpose |
 |---|---|
-| `src/data_asset_poc/assessment/` | 资产与成员绑定、七维数据集审计、证据准入、数据筛选与价值计算 |
-| `src/data_asset_poc/task_verification/` | 独立任务解释、合同一致性、回答核验、任务授权与共享证据策略 |
-| `src/data_asset_poc/` 下的服务模块 | 数据交付、可信审计、任务测量、视觉证据与同版本联合评估 API |
-| `frontend/` | Vue / TypeScript 工作台、资产目录、可信与价值评估界面 |
-| `scripts/` | 统一服务入口、工程检查及受资源监督的训练入口 |
-| `tests/` | 算法、API、边界条件和无训练虚拟进程测试 |
+| `src/data_asset_poc/assessment/` | Bind assets to their members, audit datasets across seven dimensions, check evidence eligibility, select data, and calculate value |
+| `src/data_asset_poc/task_verification/` | Interpret tasks independently, check contract consistency, verify answers, authorize tasks, and enforce a shared evidence policy |
+| Service modules in `src/data_asset_poc/` | APIs for data delivery, trust audits, task measurements, visual evidence, and joint evaluation of the same asset version |
+| `frontend/` | Vue and TypeScript workbench, asset catalog, and interfaces for assessing trust and value |
+| `scripts/` | Common service entry point, engineering checks, and training under resource supervision |
+| `tests/` | Tests for algorithms, APIs, and edge cases, including dummy workers that perform no training |
 
-## 安装与检查
+## Setup and checks
 
-使用 Python 3.10（本次验证版本）。建议在独立虚拟环境中安装所需依赖。
+Use Python 3.10, the version used for verification. We recommend installing the dependencies in a dedicated virtual environment.
 
-在另一台 Windows 电脑接手现有工作，请从[换机接续说明](docs/WINDOWS_HANDOFF.md)开始。里面列出了主分支的无训练自检、外部实验工具所在的 PR，以及四项实验各自可接续的步骤。
+If you are picking up existing work on another Windows computer, start with the [Windows handoff guide](docs/WINDOWS_HANDOFF.md). It lists the checks you can run on `main` without training, the pull request containing the external experiment tools, and where to resume each of the four experiments.
 
 ```sh
 python -m venv .venv
-# 激活虚拟环境后运行：
+# Activate the virtual environment before running the next commands.
 python -m pip install -r requirements.txt
 python scripts/check_engineering.py --suite core
 ```
 
-Web 服务使用独立依赖清单；其中 Pydantic 1 是当前 API 模型的运行要求。
+The web service has its own dependency list. The current API models require Pydantic 1.
 
 ```sh
 python -m pip install -r requirements-web.txt
@@ -36,25 +38,25 @@ python scripts/check_engineering.py --suite web
 python scripts/serve.py --help
 ```
 
-创建位于源码目录之外的新空工作区，再启动本机服务：
+Create a new, empty workspace outside the source tree and start the local service.
 
 ```sh
 python scripts/serve.py init --workspace ../data-asset-runtime --port 8040
 python scripts/serve.py run --config ../data-asset-runtime/consumer.json --port 8040
 ```
 
-初始化不会导入研究数据或连接外部服务。工作区保存本机运行身份和配置，不应提交到版本库；注册、交付节点及任务输入由使用者另行配置。先构建下述前端后，服务才能提供页面资源。
+Initialization does not import research data or contact external services. The workspace stores the local runtime identity and configuration. Keep it out of version control. Configure registration, delivery nodes, and task inputs separately. Build the frontend as described below before serving the web interface.
 
-资源监督器当前支持 Windows Job Object。下述检查使用不会训练模型的虚拟工作进程，验证握手、超时、进程清理及预算限制；其他操作系统尚未完成该监督器的运行验证。
+The resource supervisor currently supports Windows Job Objects. The following checks use dummy workers that perform no training to test handshakes, timeouts, process cleanup, and budget limits. The supervisor has yet to be verified on other operating systems.
 
 ```sh
 python -m pip install -r requirements-training.txt
 python scripts/check_engineering.py --suite resources
 ```
 
-## 前端
+## Frontend
 
-使用 Node.js 18 或更高版本及支持锁文件格式的 pnpm。
+Use Node.js 18 or later and a version of pnpm that supports the lockfile format.
 
 ```sh
 cd frontend
@@ -64,29 +66,29 @@ pnpm typecheck
 pnpm build
 ```
 
-开发服务器将 `/api` 请求转发到 `127.0.0.1:8040`。服务和前端仅绑定本机；具体配置方式见 `scripts/serve.py --help`。
+The development server forwards `/api` requests to `127.0.0.1:8040`. Both the service and the frontend bind only to the local machine. See `scripts/serve.py --help` for configuration options.
 
-## 数据与运行条件
+## Data and runtime requirements
 
-仓库包含工程代码和软件测试夹具。运行数据、模型、私钥、个人资料及研究结果均不随源码发布。测试夹具用于验证软件行为，不能作为真实训练或现实认证结果。
+The repository contains source code and software test fixtures. Runtime data, models, private keys, personal information, and research results are excluded from the source release. Test fixtures verify software behavior and cannot substantiate training outcomes or real-world certification claims.
 
-未配置的服务、证据或任务测量保持不可用或未评估状态。用户应提供自己有权使用的数据和明确的任务配置；不能把缺少证据视为通过。训练入口要求输入清单、代码冻结、成员隔离及资源预检，默认不会启动训练，也不会下载模型或数据。
+Services, evidence, and task measurements that have yet to be configured remain unavailable or unevaluated. Supply data you have permission to use and an explicit task configuration. Missing evidence cannot count as a pass. The training entry point requires an input manifest, a frozen code version, member isolation, and a resource preflight check. By default, it neither starts training nor downloads models or data.
 
-逐记录参考覆盖接口当前未启用，其兼容响应不代表完成内容审计。新证据登记、通用可信审计和同版本联合评估可分别使用。
+The per-record reference coverage endpoint is currently disabled. Its compatibility response does not indicate a completed content audit. You can independently register new evidence, run a general trust audit, or perform a joint evaluation of the same asset version.
 
-哈希绑定证明字节和版本一致性，不证明内容真实；参考符合性与独立事实核验分开表达。数据价值取决于任务、模型和预算，测试通过不证明真实训练收益或预测目标已经达标。
+Hash bindings establish that bytes and versions match. They cannot establish that the content is true. The tools report agreement with a reference separately from independent fact-checking. Data value depends on the task, model, and budget. Passing software tests alone cannot establish real training gains or show that a prediction target has been met.
 
-协议标识、字段名、签名与摘要绑定精确版本。外部已有收据需要按当前接口重新建立，不能仅替换文本后当作已验证材料。
+Protocol identifiers, field names, signatures, and digests are tied to exact versions. Recreate existing external receipts through the current interface. Editing the text alone cannot produce a verified receipt.
 
-第三方依赖由包管理器获取，并遵守各自许可；不随仓库复制依赖目录。
+Package managers fetch third-party dependencies under their respective licenses. The repository excludes installed dependency directories.
 
-## 贡献计算资源
+## Contributing compute resources
 
-社区实验工具已合入主分支。外部分类与回归工具另见 PR #18，具体实验使用对应 Issue 指定的提交。仓库目前暂未添加代码许可证，数据来源及材料公开范围见[发布说明](docs/PUBLICATION_BOUNDARY.md)。
+The community experiment tools are available on `main`. See PR #18 for the external classification and regression tools. Use the commit specified in the issue for each experiment. The repository does not yet include a code license. See the [publication notes](docs/PUBLICATION_BOUNDARY.md) for data sources and the scope of the public release.
 
-首批任务包括Spambase、Concrete、Wine、Auto MPG、Ionosphere和Airfoil Self-Noise，每项固定三个种子。分类使用Logistic Regression、回归使用Ridge，保留同信息RF等选择对照；回归还包含条件Monte Carlo Data Shapley。任务使用公开评价数据，不宣称隐藏盲测。见[任务矩阵](docs/EXPERIMENT_TASK_MATRIX.md)和[贡献说明](CONTRIBUTING.md)。
+The first batch covers Spambase, Concrete, Wine, Auto MPG, Ionosphere, and Airfoil Self-Noise, each with three fixed seeds. Classification uses logistic regression, and regression uses ridge regression. Selection baselines include a random forest (RF) working with the same information. Regression experiments also include conditional Monte Carlo Data Shapley. The evaluation data are public, so these experiments make no claim of blind testing on a hidden dataset. See the [task matrix](docs/EXPERIMENT_TASK_MATRIX.md) and [contributing guide](CONTRIBUTING.md).
 
-安装独立的CPU实验依赖后，可先准备数据并检查，再执行一个种子：
+Install the separate dependencies for CPU experiments, prepare and check the data, then run one seed.
 
 ```powershell
 py -3.10 -m venv .venv
@@ -95,16 +97,16 @@ $Python = (Resolve-Path .venv\Scripts\python.exe).Path
 & $Python scripts/experiments/check_env.py
 & $Python scripts/experiments/prepare_data.py --task-id EXP-03 --seed 1103 --output ../community-data
 & $Python scripts/experiments/run_task.py --task-id EXP-03 --seed 1103 --data-dir ../community-data --output ../community-results --max-workers 1 --timeout 300 --device cpu --dry-run
-# 仅在上一步返回 DRY_RUN_READY、退出码为0后执行：
+# Run the next command only if the dry run reports DRY_RUN_READY and exits with code 0.
 & $Python scripts/experiments/run_task.py --task-id EXP-03 --seed 1103 --data-dir ../community-data --output ../community-results --max-workers 1 --timeout 300 --device cpu
 ```
 
-运行目录具有唯一run_id。提交前使用可信版本的检查器复算：
+Each run directory has a unique `run_id`. Before submitting, use a trusted version of the verifier to recompute the result.
 
 ```powershell
 & $Python scripts/experiments/verify_result.py --result path/to/run-directory --data-root ../community-data --output ../verification-report.json
 ```
 
-当前贡献者实验与CI只面向Windows 10/11 64位。使用PowerShell、Python 3.10和Git，按[Windows逐步运行手册](docs/EXPERIMENT_RUNBOOK.md)操作；每个实验Issue也包含完整步骤。CPU工作进程默认串行，正式任务要求启动可用内存至少1.5 GiB，建议预留4 GiB；GPU不需要。Linux和macOS暂不列入本轮执行与验收范围，历史实现保留。
+The current contributor experiments and CI target 64-bit Windows 10 and 11. Use PowerShell, Python 3.10, and Git. Follow the [step-by-step Windows runbook](docs/EXPERIMENT_RUNBOOK.md) or the full instructions in the issue for your experiment. CPU workers run sequentially by default. A full run requires at least 1.5 GiB of available memory at startup. We recommend reserving 4 GiB. No GPU is required. The repository retains earlier Linux and macOS implementations, but this round excludes both platforms from execution and acceptance testing.
 
-结果采用JSON/CSV和可复算的线性模型参数，不使用pickle。数值复算通过为REPRODUCED，科学验收仍需维护者独立复核。失败、超时和负结果都应保留。贡献者无需获得本地完整项目、个人资料或任何内部凭据。大结果不直接进入main，保存与提交方式见[RESULT_SUBMISSION](docs/RESULT_SUBMISSION.md)。
+Results use JSON and CSV with linear model parameters that allow independent recomputation. The format excludes pickle. The verifier reports `REPRODUCED` when the numerical checks pass. Scientific acceptance still requires independent review by a maintainer. Keep records of failures, timeouts, and negative results. Contributors do not need the full local project, personal information, or internal credentials. Keep large results out of `main` and follow the [result submission guide](docs/RESULT_SUBMISSION.md) for storage and submission.
